@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Mi Plan Físico</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111111">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f4f4;color:#171717}
+header{background:#111;color:#fff;padding:22px 18px 18px;position:sticky;top:0;z-index:5}
+h1{font-size:24px;margin:0 0 5px}h2{font-size:21px;margin:8px 0 14px}h3{font-size:17px;margin:18px 0 9px}
+nav{display:flex;gap:7px;overflow:auto;padding:10px 0 0}nav button{border:0;border-radius:20px;padding:9px 13px;background:#333;color:#fff;white-space:nowrap}
+nav button.active{background:#fff;color:#111}.wrap{max-width:760px;margin:auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px #0000000d}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #eee}
+.row:last-child{border-bottom:0}.exercise{font-weight:650}.muted{color:#666;font-size:13px}
+input{width:72px;padding:9px;border:1px solid #ccc;border-radius:9px;font-size:15px}
+select{padding:9px;border:1px solid #ccc;border-radius:9px}.btn{border:0;border-radius:10px;padding:10px 13px;background:#111;color:#fff;font-weight:650}
+.btn.secondary{background:#e9e9e9;color:#111}.pill{display:inline-block;background:#eee;border-radius:20px;padding:6px 9px;margin:3px;font-size:13px}
+.tab{display:none}.tab.active{display:block}.meal{padding:12px 0;border-bottom:1px solid #eee}.meal:last-child{border:0}
+ul{margin:8px 0;padding-left:20px}li{margin:6px 0}.note{background:#fff8d8;border-left:4px solid #d4a900;padding:12px;border-radius:8px}
+.small{font-size:12px;color:#666}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.progress{font-size:13px;color:#555;margin-top:5px}
+@media(max-width:520px){.row{grid-template-columns:1fr auto}.row .rest{grid-column:1}.row input{width:68px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>💪 Mi Plan Físico</h1>
+<div class="small" style="color:#bbb">Entrenamiento + dieta · ~2.350 kcal</div>
+<nav>
+<button class="active" onclick="showTab('train',this)">🏋️ Entreno</button>
+<button onclick="showTab('diet',this)">🍽️ Dieta</button>
+<button onclick="showTab('progress',this)">📈 Progreso</button>
+</nav>
+</header>
+<main class="wrap">
+<section id="train" class="tab active">
+<div class="card">
+<h2>Rutina 4 días</h2>
+<div class="pill">RIR 1–2</div><div class="pill">Progresión gradual</div>
+<p class="muted">Cuando completes el máximo de repeticiones con buena técnica, aumenta ligeramente el peso.</p>
+</div>
+<div id="workouts"></div>
+<div class="note"><b>Zona lumbar:</b> evita el peso muerto convencional si provoca molestias. Mantén el remo con pecho apoyado. Si un ejercicio causa dolor, no lo fuerces.</div>
+</section>
+
+<section id="diet" class="tab">
+<div class="card">
+<h2>🍽️ Dieta práctica</h2>
+<p><b>Objetivo:</b> ~2.350 kcal · <b>Proteína:</b> ~150 g/día</p>
+<div class="pill">Agua 2–3 L</div><div class="pill">Fruta 2–3 piezas</div><div class="pill">Verdura 400–600 g</div>
+</div>
+<div id="meals"></div>
+</section>
+
+<section id="progress" class="tab">
+<div class="card">
+<h2>📈 Registro</h2>
+<p class="muted">Los pesos y repeticiones se guardan en este móvil/navegador.</p>
+<div id="progressList"></div>
+<button class="btn secondary" onclick="clearData()">Borrar registros</button>
+</div>
+</section>
+</main>
+<script>
+const workouts=[
+["Día 1 · Pecho + hombro",[
+["Press banca","4×6-8","2-3 min"],["Press inclinado mancuernas","3×8-10","2 min"],["Aperturas en polea","3×12-15","60-90 s"],["Press hombro","3×8-10","2 min"],["Elevaciones laterales","4×12-20","60-90 s"],["Face pulls","3×12-15","60-90 s"]]],
+["Día 2 · Pierna + abdomen",[
+["Sentadilla","3×6-8","2-3 min"],["Prensa","3×8-12","2 min"],["Curl femoral","3×10-12","90 s"],["Extensión cuádriceps","3×10-15","60-90 s"],["Hip thrust","3×8-12","2 min"],["Gemelos","4×10-15","60-90 s"],["Abdominales","3-4×10-20","60 s"]]],
+["Día 3 · Espalda + hombro",[
+["Dominadas","4×6-10","2-3 min"],["Jalón al pecho","3×8-12","90-120 s"],["Remo con pecho apoyado","3×8-12","2 min"],["Remo en polea","3×10-12","90 s"],["Reverse fly","3×12-20","60-90 s"],["Face pulls","3×12-15","60-90 s"],["Elevaciones laterales","3×15-20","60-90 s"]]],
+["Día 4 · Estética + brazos",[
+["Press inclinado mancuernas","3×8-10","2 min"],["Elevaciones laterales","4×12-20","60-90 s"],["Dominadas / jalón","3×8-12","2 min"],["Reverse fly","3×12-20","60-90 s"],["Curl bíceps","3×8-12","90 s"],["Curl martillo","2×10-15","90 s"],["Extensión tríceps","3×10-15","60-90 s"],["Tríceps sobre cabeza","2×10-15","60-90 s"],["Abdominales","3-4×10-20","60 s"]]]
+];
+
+const meals=[
+["🥣 Desayuno · ~500–550 kcal",[
+"60 g avena + 250 ml leche + 30 g whey + 1 plátano + 10 g crema de cacahuete.",
+"2 huevos + 150 g claras + 80 g pan + 1 pieza de fruta.",
+"250 g yogur alto en proteína + 60 g avena/cereales + 1 plátano + 15 g frutos secos.",
+"100 g pan + 100 g pavo + 30 g queso + 1 fruta."]],
+["🍗 Comida · ~600–700 kcal",[
+"<b>Proteína:</b> 180 g pollo/pavo · 150–180 g ternera magra · 200 g pescado · 2 latas de atún.",
+"<b>Carbohidrato:</b> 80 g arroz o pasta en crudo · 300–350 g patata · 100 g pan · 80 g cuscús en crudo.",
+"Completa con 200–300 g verduras + 10 g aceite de oliva."]],
+["🥪 Merienda · ~300–450 kcal",[
+"80 g pan + 100 g pavo + 40 g queso + 1 fruta.",
+"250 g yogur alto en proteína + 40 g avena + 15 g frutos secos + fruta.",
+"30 g whey + 1 plátano + 30 g avena + 15 g crema de cacahuete.",
+"Bocadillo de atún + 1 fruta."]],
+["🐟 Cena · ~550–650 kcal",[
+"<b>Proteína:</b> 150 g salmón · 200 g merluza · 180 g pollo/pavo · 150 g ternera · 2–3 huevos + claras.",
+"<b>Carbohidrato:</b> 250–300 g patata · 60–80 g arroz/pasta · 70–100 g pan.",
+"Completa con verduras/ensalada + 5–10 g aceite de oliva."]]
+];
+
+function esc(s){return s.replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+function key(day,i){return "w_"+day+"_"+i}
+function renderWorkouts(){
+ const root=document.getElementById("workouts");
+ root.innerHTML=workouts.map((d,di)=>`<div class="card"><h2>${d[0]}</h2>${d[1].map((e,i)=>{
+ let saved=JSON.parse(localStorage.getItem(key(di,i))||"null")||{};
+ return `<div class="row"><div><div class="exercise">${e[0]}</div><div class="muted">${e[1]} · descanso ${e[2]}</div>${saved.date?`<div class="progress">Último: ${saved.weight||"-"} kg × ${saved.reps||"-"} · ${saved.date}</div>`:""}</div><input type="number" step="0.5" placeholder="kg" id="${key(di,i)}w" value="${saved.weight||""}"><input type="number" step="1" placeholder="reps" id="${key(di,i)}r" value="${saved.reps||""}"><button class="btn" onclick="saveSet(${di},${i})">✓</button></div>`
+ }).join("")}</div>`).join("");
+}
+function saveSet(di,i){
+ const w=document.getElementById(key(di,i)+"w").value, r=document.getElementById(key(di,i)+"r").value;
+ if(!w&&!r)return;
+ localStorage.setItem(key(di,i),JSON.stringify({weight:w,reps:r,date:new Date().toLocaleDateString("es-ES")}));
+ renderWorkouts(); renderProgress();
+}
+function renderProgress(){
+ const root=document.getElementById("progressList");
+ let html="";
+ workouts.forEach((d,di)=>{html+=`<h3>${d[0]}</h3>`;
+ d[1].forEach((e,i)=>{let s=JSON.parse(localStorage.getItem(key(di,i))||"null"); html+=`<div class="meal"><b>${e[0]}</b><br><span class="muted">${s?`${s.weight||"-"} kg × ${s.reps||"-"} · ${s.date}`:"Sin registro todavía"}</span></div>`})});
+ root.innerHTML=html;
+}
+function clearData(){if(confirm("¿Borrar todos los registros?")){Object.keys(localStorage).filter(k=>k.startsWith("w_")).forEach(k=>localStorage.removeItem(k));renderWorkouts();renderProgress();}}
+function renderMeals(){document.getElementById("meals").innerHTML=meals.map(m=>`<div class="card"><h2>${m[0]}</h2><ul>${m[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}
+function showTab(id,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));btn.classList.add("active");window.scrollTo(0,0)}
+renderWorkouts();renderMeals();renderProgress();
+</script>
+</body>
+</html>
